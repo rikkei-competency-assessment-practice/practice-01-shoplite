@@ -10,8 +10,11 @@ permissions:
   packages: write
 
 jobs:
-  image:
+  test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
     steps:
       - name: Checkout source code
         uses: actions/checkout@v4
@@ -24,8 +27,14 @@ jobs:
           cache: gradle
 
       - name: Run unit tests
-        working-directory: app
         run: ./gradlew test --no-daemon
+
+  image:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
 
       - name: Lowercase owner name for GHCR
         id: prep
@@ -43,4 +52,8 @@ jobs:
         with:
           context: ./app
           push: true
-          tags: ghcr.io/${{ steps.prep.outputs.owner }}/shoplite:${{ github.ref_name }}
+          build-args: |
+            APP_VERSION=${{ github.ref_name }}
+          tags: |
+            ghcr.io/${{ steps.prep.outputs.owner }}/shoplite:${{ github.ref_name }}
+            ghcr.io/${{ steps.prep.outputs.owner }}/shoplite:latest

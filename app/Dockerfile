@@ -11,10 +11,12 @@ RUN gradle bootJar --no-daemon
 FROM eclipse-temurin:17-jre-jammy
 WORKDIR /app
 
-# Tạo group và user thường tên 'app' (trên Ubuntu/Debian dùng groupadd/useradd -r)
 RUN groupadd -r app && useradd -r -g app app
 
 COPY --from=build /src/build/libs/shoplite.jar app.jar
+
+ARG APP_VERSION=dev
+ENV APP_VERSION=${APP_VERSION}
 
 USER app
 
