@@ -8,29 +8,30 @@ on:
 
 jobs:
   build-and-test:
-    runs-on: unbutu-latest
-  defaults:
-    run:
-      working-directory: app
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
 
-  steps:
-    - name: Checkout source code
-      uses: actions/checkout@v4
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
 
-    - name: Set up JDK 17 and Gradle cache
-      with:
-        distribution: temurin
-        java-version: "17"
-        cache: gradle
+      - name: Set up JDK 17 and Gradle cache
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
 
-    - name: Run unit tests
-      run: ./gradlew test --no-daemon
+      - name: Run unit tests
+        run: ./gradlew test --no-daemon
 
-    - name: Build JAR
-      run: ./gradlew bootJar --no-daemon
+      - name: Build JAR
+        run: ./gradlew bootJar --no-daemon
 
-    - name: Upload JAR artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: shoplite-jar
-        path: app/build/libs/shoplite.jar
+      - name: Upload JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shoplite-jar
+          path: app/build/libs/shoplite.jar
